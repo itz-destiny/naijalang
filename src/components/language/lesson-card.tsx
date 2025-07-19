@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import * as React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Lock, PlayCircle } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 import { useProgress } from '@/hooks/use-progress';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type LessonCardProps = {
   languageSlug: string;
@@ -15,6 +17,27 @@ type LessonCardProps = {
 
 export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
   const { isLessonCompleted, getCompletedLessonsCount } = useProgress();
+  const [isMounted, setIsMounted] = React.useState(false);
+  
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return (
+        <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+                 <Skeleton className="h-8 w-8 rounded-full" />
+                 <div className="flex-grow space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                 </div>
+                 <Skeleton className="h-10 w-24" />
+            </CardContent>
+        </Card>
+    );
+  }
+  
   const completedLessonsCount = getCompletedLessonsCount(languageSlug);
   
   const isCompleted = isLessonCompleted(languageSlug, lesson.id);
