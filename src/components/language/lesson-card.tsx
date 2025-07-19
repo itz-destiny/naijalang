@@ -1,8 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Lock, PlayCircle } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
+import { useProgress } from '@/hooks/use-progress';
 
 type LessonCardProps = {
   languageSlug: string;
@@ -10,13 +13,13 @@ type LessonCardProps = {
   index: number;
 };
 
-// Mock progress for demonstration
-const completedLessons = 1;
-
 export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
-  const isCompleted = index < completedLessons;
-  const isCurrent = index === completedLessons;
-  const isLocked = index > completedLessons;
+  const { isLessonCompleted, getCompletedLessonsCount } = useProgress();
+  const completedLessonsCount = getCompletedLessonsCount(languageSlug);
+  
+  const isCompleted = isLessonCompleted(languageSlug, lesson.id);
+  const isCurrent = index === completedLessonsCount;
+  const isLocked = index > completedLessonsCount;
 
   const getStatusIcon = () => {
     if (isCompleted) return <CheckCircle className="h-8 w-8 text-green-500" />;

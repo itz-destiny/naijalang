@@ -1,4 +1,4 @@
-import { getLesson } from '@/lib/data';
+import { getLesson, getLessonsByLanguage } from '@/lib/data';
 import type { Language } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,11 +17,15 @@ type Props = {
 };
 
 export default function LessonPage({ params }: Props) {
-  const lesson = getLesson(params.language, params.lessonId);
+  const allLessons = getLessonsByLanguage(params.language);
+  const lessonIndex = allLessons.findIndex(l => l.id === params.lessonId);
+  const lesson = allLessons[lessonIndex];
 
   if (!lesson) {
     notFound();
   }
+  
+  const nextLesson = lessonIndex !== -1 && lessonIndex < allLessons.length - 1 ? allLessons[lessonIndex + 1] : null;
 
   const flashcards = lesson.content.filter(item => item.type === 'flashcard');
   const pronunciationPhrases = lesson.content.filter(item => item.type === 'pronunciation');
@@ -74,7 +78,12 @@ export default function LessonPage({ params }: Props) {
           />
         </TabsContent>
         <TabsContent value="quiz" className="mt-4">
-           <Quiz items={quizItems} />
+           <Quiz 
+            items={quizItems} 
+            languageSlug={params.language}
+            lessonId={params.lessonId}
+            nextLessonId={nextLesson?.id}
+           />
         </TabsContent>
       </Tabs>
     </div>

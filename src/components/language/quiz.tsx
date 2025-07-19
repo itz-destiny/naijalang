@@ -1,17 +1,25 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import type { QuizItem } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
+import { useProgress } from '@/hooks/use-progress';
 
 type Props = {
   items: QuizItem[];
+  languageSlug: string;
+  lessonId: string;
+  nextLessonId?: string;
 };
 
-export function Quiz({ items }: Props) {
+export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
+  const router = useRouter();
+  const { completeLesson } = useProgress();
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
   const [isAnswered, setIsAnswered] = React.useState(false);
@@ -39,6 +47,7 @@ export function Quiz({ items }: Props) {
       setSelectedAnswer(null);
       setIsAnswered(false);
     } else {
+      completeLesson(languageSlug, lessonId);
       setIsFinished(true);
     }
   };
@@ -50,6 +59,14 @@ export function Quiz({ items }: Props) {
       setScore(0);
       setIsFinished(false);
   }
+
+  const goToNextLesson = () => {
+    if(nextLessonId) {
+      router.push(`/learn/${languageSlug}/${nextLessonId}`);
+    } else {
+      router.push(`/learn/${languageSlug}`);
+    }
+  };
 
   const getButtonClass = (option: string) => {
     if (!isAnswered) {
@@ -85,11 +102,15 @@ export function Quiz({ items }: Props) {
               <CardContent>
                   <p className="text-4xl font-bold">Your score: {score} / {items.length}</p>
                   <p className="text-lg text-muted-foreground mt-2">
-                      {score / items.length > 0.7 ? 'Great job!' : 'Keep practicing!'}
+                      {score / items.length > 0.7 ? 'Great job! Lesson unlocked.' : 'Keep practicing!'}
                   </p>
               </CardContent>
-              <CardFooter className="justify-center">
-                  <Button onClick={handleRestartQuiz}>Try Again</Button>
+              <CardFooter className="justify-center flex-col sm:flex-row gap-2">
+                  <Button onClick={handleRestartQuiz} variant="outline">Try Again</Button>
+                  <Button onClick={goToNextLesson}>
+                    {nextLessonId ? 'Next Lesson' : 'Back to Lessons'}
+                    {nextLessonId && <ArrowRight className="ml-2 h-4 w-4" />}
+                  </Button>
               </CardFooter>
           </Card>
       )
