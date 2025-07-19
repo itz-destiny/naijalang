@@ -1,0 +1,139 @@
+'use client';
+
+import * as React from 'react';
+import type { QuizItem } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+
+type Props = {
+  items: QuizItem[];
+};
+
+export function Quiz({ items }: Props) {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
+  const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
+  const [isAnswered, setIsAnswered] = React.useState(false);
+  const [score, setScore] = React.useState(0);
+  const [isFinished, setIsFinished] = React.useState(false);
+
+  const currentQuestion = items[currentQuestionIndex];
+
+  const handleAnswerSelect = (option: string) => {
+    if (isAnswered) return;
+    setSelectedAnswer(option);
+  };
+
+  const handleCheckAnswer = () => {
+    if (!selectedAnswer) return;
+    setIsAnswered(true);
+    if (selectedAnswer === currentQuestion.correctAnswer) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < items.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedAnswer(null);
+      setIsAnswered(false);
+    } else {
+      setIsFinished(true);
+    }
+  };
+  
+  const handleRestartQuiz = () => {
+      setCurrentQuestionIndex(0);
+      setSelectedAnswer(null);
+      setIsAnswered(false);
+      setScore(0);
+      setIsFinished(false);
+  }
+
+  const getButtonClass = (option: string) => {
+    if (!isAnswered) {
+      return selectedAnswer === option ? 'bg-accent' : '';
+    }
+    if (option === currentQuestion.correctAnswer) {
+      return 'bg-green-500 hover:bg-green-600 text-white';
+    }
+    if (option === selectedAnswer && option !== currentQuestion.correctAnswer) {
+      return 'bg-destructive hover:bg-destructive/90 text-white';
+    }
+    return 'bg-muted/50';
+  };
+
+  if (!items || items.length === 0) {
+    return (
+        <Card>
+            <CardContent className="pt-6 text-center text-muted-foreground">
+                <AlertCircle className="mx-auto h-12 w-12 mb-4 text-primary" />
+                <h3 className="text-xl font-semibold">No Quiz Available</h3>
+                <p>There are no quiz questions in this lesson.</p>
+            </CardContent>
+        </Card>
+    );
+  }
+
+  if (isFinished) {
+      return (
+          <Card className="w-full max-w-2xl mx-auto text-center">
+              <CardHeader>
+                  <CardTitle className="font-headline">Quiz Completed!</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-4xl font-bold">Your score: {score} / {items.length}</p>
+                  <p className="text-lg text-muted-foreground mt-2">
+                      {score / items.length > 0.7 ? 'Great job!' : 'Keep practicing!'}
+                  </p>
+              </CardContent>
+              <CardFooter className="justify-center">
+                  <Button onClick={handleRestartQuiz}>Try Again</Button>
+              </CardFooter>
+          </Card>
+      )
+  }
+
+  return (
+    <Card className="w-full max-w-2xl mx-auto">
+      <CardHeader>
+        <CardTitle className="font-headline">Quiz Time!</CardTitle>
+        <CardDescription>
+          Question {currentQuestionIndex + 1} of {items.length}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <p className="text-xl font-semibold text-center">{currentQuestion.question}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {currentQuestion.options.map((option, index) => (
+            <Button
+              key={index}
+              variant="outline"
+              className={cn('h-auto py-4 text-base whitespace-normal justify-start', getButtonClass(option))}
+              onClick={() => handleAnswerSelect(option)}
+              disabled={isAnswered}
+            >
+              <div className="flex items-center w-full">
+                <span className="flex-grow">{option}</span>
+                {isAnswered && option === currentQuestion.correctAnswer && <CheckCircle className="h-5 w-5 ml-2" />}
+                {isAnswered && option === selectedAnswer && option !== currentQuestion.correctAnswer && <XCircle className="h-5 w-5 ml-2" />}
+              </div>
+            </Button>
+          ))}
+        </div>
+      </CardContent>
+      <CardFooter className="justify-end">
+        {isAnswered ? (
+          <Button onClick={handleNextQuestion}>
+            {currentQuestionIndex === items.length - 1 ? 'Finish' : 'Next Question'}
+          </Button>
+        ) : (
+          <Button onClick={handleCheckAnswer} disabled={!selectedAnswer}>
+            Check Answer
+          </Button>
+        )}
+      </CardFooter>
+    </Card>
+  );
+}
