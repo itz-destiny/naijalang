@@ -32,6 +32,7 @@ import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
 import { useFirebase } from '@/firebase';
 import { useAppUser } from '@/hooks/use-app-user';
+import { Skeleton } from '../ui/skeleton';
 
 
 const getPageTitle = (pathname: string) => {
@@ -80,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = getPageTitle(pathname);
 
-  if (isLoading || !appUser?.profile) {
+  if (isLoading && !appUser) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <div className="text-center">
@@ -91,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const { profile } = appUser;
+  const profile = appUser?.profile;
 
   return (
     <SidebarProvider>
@@ -130,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {profile && (
+          {profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                  <Button variant="ghost" className="w-full justify-start p-2 h-auto">
@@ -169,6 +170,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-3 p-2">
+                <Skeleton className="h-9 w-9 rounded-full" />
+                <div className="flex flex-col items-start gap-1 w-full">
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-3 w-1/3" />
+                </div>
+            </div>
           )}
         </SidebarFooter>
       </Sidebar>
