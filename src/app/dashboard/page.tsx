@@ -4,26 +4,41 @@ import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { getLanguages, getUserProfile } from '@/lib/data';
+import { getLanguages, getLessonsByLanguage } from '@/lib/data';
 import type { Language, UserProfile } from '@/lib/types';
 import { LanguageCard } from '@/components/language/language-card';
 import { Progress } from '@/components/ui/progress';
 import ProtectedPage from '@/components/auth/protected-page';
-
+import { useAppUser } from '@/hooks/use-app-user';
 
 function Dashboard() {
-  const [user, setUser] = React.useState<UserProfile | null>(null);
+  const { user: appUser, isLoading } = useAppUser();
   const languages = getLanguages();
 
-  React.useEffect(() => {
-    setUser(getUserProfile());
-  }, []);
-
-  if (!user) {
+  if (isLoading || !appUser) {
     return <div>Loading dashboard...</div>;
   }
 
-  const chartData = user.progress.map((p) => ({
+  const { profile } = appUser;
+  
+  if (!profile) {
+    return <div>Loading profile...</div>;
+  }
+
+  const getProgressPercentage = (languageSlug: string) => {
+    const totalLessons = getLessonsByLanguage(languageSlug).length;
+    if (totalLessons === 0) return 0;
+    const completedLessons = profile.progress?.[languageSlug]?.length ?? 0;
+    return Math.round((completedLessons / totalLessons) * 100);
+  };
+
+  const progressData = languages.map(lang => ({
+      language: lang.name,
+      percentage: getProgressPercentage(lang.slug)
+  }));
+
+
+  const chartData = progressData.map((p) => ({
     name: p.language,
     Progress: p.percentage,
   }));
@@ -31,7 +46,7 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome back, {user.name}!</h1>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome back, {profile.name}!</h1>
         <p className="text-muted-foreground">You're doing great. Keep up the momentum!</p>
       </div>
 
@@ -62,7 +77,7 @@ function Dashboard() {
                 <CardDescription>Your current progress in each language.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                {user.progress.map((langProgress) => (
+                {progressData.map((langProgress) => (
                     <div key={langProgress.language}>
                         <div className="flex justify-between mb-1">
                             <h3 className="font-semibold">{langProgress.language}</h3>

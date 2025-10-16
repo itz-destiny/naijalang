@@ -15,9 +15,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
 
@@ -30,7 +31,7 @@ const formSchema = z.object({
 
 export default function SignupPage() {
   const router = useRouter();
-  const { auth } = useFirebase();
+  const { auth, firestore } = useFirebase();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -45,10 +46,24 @@ export default function SignupPage() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
       
-      if(userCredential.user) {
-        await updateProfile(userCredential.user, {
+      if(user) {
+        await updateProfile(user, {
             displayName: values.name,
+            photoURL: `https://api.dicebear.com/8.x/bottts/svg?seed=${values.name}`
+        });
+
+        // Create user profile in Firestore
+        const userProfileRef = doc(firestore, 'users', user.uid);
+        await setDoc(userProfileRef, {
+            id: user.uid,
+            name: values.name,
+            email: values.email,
+            avatarUrl: user.photoURL,
+            points: 0,
+            progress: {},
+            badges: [],
         });
       }
       

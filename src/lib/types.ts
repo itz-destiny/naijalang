@@ -1,3 +1,5 @@
+import type { User } from 'firebase/auth';
+
 export type LanguageName = 'Yoruba' | 'Hausa' | 'Igbo';
 
 export type Language = {
@@ -35,15 +37,15 @@ export type QuizItem = {
   correctAnswer: string;
 };
 
+export type Progress = Record<string, string[]>; // { [languageSlug]: lessonId[] }
+
 export type UserProfile = {
+  id: string;
   name: string;
+  email: string;
   avatarUrl: string;
   points: number;
-  progress: {
-    language: LanguageName;
-    level: number;
-    percentage: number;
-  }[];
+  progress: Progress;
   badges: Badge[];
 };
 
@@ -53,9 +55,8 @@ export type Badge = {
   description: string;
 };
 
-export type LeaderboardUser = {
-  rank: number;
-  name: string;
-  avatarUrl: string;
-  points: number;
-};
+// This is a combination of the auth user and the profile doc
+export type AppUser = {
+  authUser: User;
+  profile: UserProfile | null;
+}

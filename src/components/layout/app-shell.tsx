@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Home, User, Trophy, Moon, Sun, LogOut } from 'lucide-react';
-import { getAuth, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 
 import {
   SidebarProvider,
@@ -30,8 +30,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
-import { useUser, useFirebase } from '@/firebase';
-import { getUserProfile } from '@/lib/data';
+import { useFirebase } from '@/firebase';
+import { useAppUser } from '@/hooks/use-app-user';
+
 
 const getPageTitle = (pathname: string) => {
   if (pathname === '/dashboard') return 'Dashboard';
@@ -50,21 +51,17 @@ const getPageTitle = (pathname: string) => {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user: authUser, isUserLoading } = useUser();
+  const { user: appUser, isLoading } = useAppUser();
   const router = useRouter();
   const { auth } = useFirebase();
 
-  const [user, setUser] = React.useState<ReturnType<typeof getUserProfile> | null>(null);
   const { setTheme } = useTheme();
 
   React.useEffect(() => {
-    if (!isUserLoading && !authUser) {
+    if (!isLoading && !appUser) {
       router.push('/login');
     }
-    if(authUser) {
-        setUser(getUserProfile());
-    }
-  }, [authUser, isUserLoading, router]);
+  }, [appUser, isLoading, router]);
 
   const handleLogout = async () => {
     try {
@@ -83,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = getPageTitle(pathname);
 
-  if (isUserLoading || !authUser || !user) {
+  if (isLoading || !appUser?.profile) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <div className="text-center">
@@ -93,6 +90,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
     );
   }
+
+  const { profile } = appUser;
 
   return (
     <SidebarProvider>
@@ -131,18 +130,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {user && (
+          {profile && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                  <Button variant="ghost" className="w-full justify-start p-2 h-auto">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
-                        <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="profile avatar" />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="profile avatar" />
+                        <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start">
-                        <span className="text-sm font-medium">{user.name}</span>
-                        <span className="text-xs text-muted-foreground">{user.points} points</span>
+                        <span className="text-sm font-medium">{profile.name}</span>
+                        <span className="text-xs text-muted-foreground">{profile.points} points</span>
                       </div>
                     </div>
                   </Button>

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AlertCircle, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
 import { useProgress } from '@/hooks/use-progress';
+import { useAppUser } from '@/hooks/use-app-user';
 
 type Props = {
   items: QuizItem[];
@@ -18,7 +19,8 @@ type Props = {
 
 export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
   const router = useRouter();
-  const { completeLesson } = useProgress();
+  const { user: appUser } = useAppUser();
+  const { completeLesson } = useProgress(appUser?.profile?.progress);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
@@ -47,7 +49,8 @@ export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
       setSelectedAnswer(null);
       setIsAnswered(false);
     } else {
-      completeLesson(languageSlug, lessonId);
+      const points = score * 10; // 10 points per correct answer
+      completeLesson(languageSlug, lessonId, points);
       setIsFinished(true);
     }
   };
@@ -101,6 +104,7 @@ export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
               </CardHeader>
               <CardContent>
                   <p className="text-4xl font-bold">Your score: {score} / {items.length}</p>
+                   <p className="text-2xl font-bold text-primary mt-2">+ {score * 10} points</p>
                   <p className="text-lg text-muted-foreground mt-2">
                       {score / items.length > 0.7 ? 'Great job! Lesson unlocked.' : 'Keep practicing!'}
                   </p>

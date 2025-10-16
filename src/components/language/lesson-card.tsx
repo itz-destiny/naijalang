@@ -8,6 +8,7 @@ import { CheckCircle, Lock, PlayCircle } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 import { useProgress } from '@/hooks/use-progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAppUser } from '@/hooks/use-app-user';
 
 type LessonCardProps = {
   languageSlug: string;
@@ -16,14 +17,15 @@ type LessonCardProps = {
 };
 
 export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
-  const { isLessonCompleted, getCompletedLessonsCount } = useProgress();
+  const { user: appUser, isLoading } = useAppUser();
+  const { isLessonCompleted, getCompletedLessonsCount } = useProgress(appUser?.profile?.progress);
   const [isMounted, setIsMounted] = React.useState(false);
   
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  if (!isMounted) {
+  if (!isMounted || isLoading || !appUser) {
     return (
         <Card>
             <CardContent className="p-4 flex items-center gap-4">
