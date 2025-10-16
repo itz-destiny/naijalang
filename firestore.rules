@@ -1,0 +1,89 @@
+/**
+ * @fileoverview Firestore Security Rules for the TriLingua app.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user profiles,
+ * while allowing public read access to language lessons and assessments.
+ *
+ * Data Structure:
+ * - User profiles are stored under `/users/{userId}`, accessible only to the owning user.
+ * - Language lessons are stored in the top-level `/languageLessons` collection, publicly readable.
+ * - Assessments are stored in the top-level `/assessments` collection, publicly readable.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own profile data.
+ * - Language lessons and assessments are publicly accessible.
+ * - Data validation is limited to authorization-critical fields (ownership).
+ *
+ * Denormalization for Authorization:
+ * This ruleset avoids the need for denormalization, since user ownership is enforced through path-based rules.
+ * No `get()` calls are necessary to determine authorization.
+ *
+ * Structural Segregation:
+ * The separation of user profiles, language lessons, and assessments into distinct
+ * collections simplifies access control and improves security.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) Authenticated user can create their own profile if the userId matches their auth.uid.
+     * @allow (get, list, update, delete) Authenticated user can get, list, update, or delete their own profile.
+     * @deny (create) Authenticated user cannot create a profile for another user.
+     * @deny (get, list, update, delete) Authenticated user cannot get, list, update, or delete another user's profile.
+     * @principle Enforces document ownership for all operations on user profiles.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to language lesson documents.
+     * @path /languageLessons/{lessonId}
+     * @allow (get, list) Any user can read language lessons.
+     * @deny (create, update, delete) No user can create, update, or delete language lessons.
+     * @principle Allows public read access to language lessons while restricting write access.
+     */
+    match /languageLessons/{lessonId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Controls access to assessment documents.
+     * @path /assessments/{assessmentId}
+     * @allow (get, list) Any user can read assessments.
+     * @deny (create, update, delete) No user can create, update, or delete assessments.
+     * @principle Allows public read access to assessments while restricting write access.
+     */
+    match /assessments/{assessmentId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

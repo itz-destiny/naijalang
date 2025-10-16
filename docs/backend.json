@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile, storing their information and progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "User's chosen username."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "yorubaProgress": {
+          "type": "number",
+          "description": "User's progress in the Yoruba language (e.g., percentage completion)."
+        },
+        "hausaProgress": {
+          "type": "number",
+          "description": "User's progress in the Hausa language (e.g., percentage completion)."
+        },
+        "igboProgress": {
+          "type": "number",
+          "description": "User's progress in the Igbo language (e.g., percentage completion)."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    },
+    "LanguageLesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LanguageLesson",
+      "type": "object",
+      "description": "Represents a single language lesson.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LanguageLesson entity."
+        },
+        "language": {
+          "type": "string",
+          "description": "The language taught in this lesson (Yoruba, Hausa, or Igbo)."
+        },
+        "lessonNumber": {
+          "type": "number",
+          "description": "The lesson number in the sequence."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the lesson."
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content or description of the lesson."
+        },
+        "visualAidUrl": {
+          "type": "string",
+          "description": "URL of visual aid, such as image or video, for the lesson.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "language",
+        "lessonNumber",
+        "title",
+        "content"
+      ]
+    },
+    "Assessment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Assessment",
+      "type": "object",
+      "description": "Represents an assessment or quiz at the end of a lesson.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Assessment entity."
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Reference to LanguageLesson. (Relationship: LanguageLesson 1:N Assessment)"
+        },
+        "question": {
+          "type": "string",
+          "description": "The question asked in the assessment."
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer to the question."
+        },
+        "possibleAnswers": {
+          "type": "array",
+          "description": "Possible answers for the question.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "lessonId",
+        "question",
+        "correctAnswer",
+        "possibleAnswers"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the authenticated user can access their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/languageLessons/{lessonId}",
+        "definition": {
+          "entityName": "LanguageLesson",
+          "schema": {
+            "$ref": "#/backend/entities/LanguageLesson"
+          },
+          "description": "Stores language lessons. Accessible to all users.",
+          "params": [
+            {
+              "name": "lessonId",
+              "description": "The unique identifier of the language lesson."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assessments/{assessmentId}",
+        "definition": {
+          "entityName": "Assessment",
+          "schema": {
+            "$ref": "#/backend/entities/Assessment"
+          },
+          "description": "Stores assessments for language lessons. Accessible to all users.",
+          "params": [
+            {
+              "name": "assessmentId",
+              "description": "The unique identifier of the assessment."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to securely manage user profiles, language lessons, and assessments for the TriLingua app. It emphasizes authorization independence through path-based ownership for user profiles and segregation of lesson and assessment data. User profiles are stored under `/users/{userId}` ensuring that only the authenticated user can access their own profile data. Language lessons and assessments are stored in separate top-level collections (`/languageLessons` and `/assessments`) because all users should be able to view them. This segregation supports secure list operations (QAPs) because no filtering based on user roles is required to display lessons and assessments. This design avoids hierarchical authorization dependencies, thus improving security rule simplicity and enabling atomic operations."
+  }
+}
