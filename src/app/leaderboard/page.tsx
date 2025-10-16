@@ -6,8 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Crown } from 'lucide-react';
+import ProtectedPage from '@/components/auth/protected-page';
 
-export default function LeaderboardPage() {
+function Leaderboard() {
   const [leaderboard, setLeaderboard] = React.useState<LeaderboardUser[]>([]);
 
   React.useEffect(() => {
@@ -61,4 +62,13 @@ export default function LeaderboardPage() {
       </CardContent>
     </Card>
   );
+}
+
+
+export default function LeaderboardPage() {
+    return (
+        <ProtectedPage>
+            <Leaderboard />
+        </ProtectedPage>
+    );
 }

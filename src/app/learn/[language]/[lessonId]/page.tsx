@@ -1,3 +1,4 @@
+'use client';
 import { getLesson, getLessonsByLanguage } from '@/lib/data';
 import type { Language } from '@/lib/types';
 import { notFound } from 'next/navigation';
@@ -8,6 +9,7 @@ import { Quiz } from '@/components/language/quiz';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
+import ProtectedPage from '@/components/auth/protected-page';
 
 type Props = {
   params: {
@@ -16,7 +18,7 @@ type Props = {
   };
 };
 
-export default function LessonPage({ params }: Props) {
+function Lesson({ params }: Props) {
   const allLessons = getLessonsByLanguage(params.language);
   const lessonIndex = allLessons.findIndex(l => l.id === params.lessonId);
   const lesson = allLessons[lessonIndex];
@@ -88,4 +90,12 @@ export default function LessonPage({ params }: Props) {
       </Tabs>
     </div>
   );
+}
+
+export default function LessonPage({ params }: Props) {
+    return (
+        <ProtectedPage>
+            <Lesson params={params} />
+        </ProtectedPage>
+    );
 }

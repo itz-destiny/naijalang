@@ -1,7 +1,9 @@
+'use client';
 import { getLanguageBySlug, getLessonsByLanguage } from '@/lib/data';
 import type { Language } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { LessonCard } from '@/components/language/lesson-card';
+import ProtectedPage from '@/components/auth/protected-page';
 
 type Props = {
   params: {
@@ -9,7 +11,7 @@ type Props = {
   };
 };
 
-export default function LanguageLessonsPage({ params }: Props) {
+function LanguageLessons({ params }: Props) {
   const language = getLanguageBySlug(params.language);
   const lessons = getLessonsByLanguage(params.language);
 
@@ -33,4 +35,12 @@ export default function LanguageLessonsPage({ params }: Props) {
       </div>
     </div>
   );
+}
+
+export default function LanguageLessonsPage({ params }: Props) {
+    return (
+        <ProtectedPage>
+            <LanguageLessons params={params} />
+        </ProtectedPage>
+    );
 }

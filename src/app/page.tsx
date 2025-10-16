@@ -1,90 +1,127 @@
 'use client';
 
-import * as React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { getLanguages, getUserProfile } from '@/lib/data';
-import type { Language, UserProfile } from '@/lib/types';
-import { LanguageCard } from '@/components/language/language-card';
-import { Progress } from '@/components/ui/progress';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
+import { Globe, Users, Target } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
-export default function DashboardPage() {
-  const [user, setUser] = React.useState<UserProfile | null>(null);
-  const languages = getLanguages();
+export default function LandingPage() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
-  React.useEffect(() => {
-    setUser(getUserProfile());
-  }, []);
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
-  if (!user) {
-    return <div>Loading dashboard...</div>;
+  if (isUserLoading || user) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <div className="text-center">
+                <h1 className="text-2xl font-bold">Loading...</h1>
+                <p className="text-muted-foreground">Please wait while we get things ready.</p>
+            </div>
+        </div>
+    );
   }
 
-  const chartData = user.progress.map((p) => ({
-    name: p.language,
-    Progress: p.percentage,
-  }));
-
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome back, {user.name}!</h1>
-        <p className="text-muted-foreground">You're doing great. Keep up the momentum!</p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="font-headline">Overall Progress</CardTitle>
-            <CardDescription>Your lesson completion percentage across all languages.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={{}} className="min-h-[200px] w-full">
-              <BarChart accessibilityLayer data={chartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
-                <YAxis />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Bar dataKey="Progress" fill="hsl(var(--primary))" radius={4} />
-              </BarChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Languages</CardTitle>
-                <CardDescription>Your current progress in each language.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {user.progress.map((langProgress) => (
-                    <div key={langProgress.language}>
-                        <div className="flex justify-between mb-1">
-                            <h3 className="font-semibold">{langProgress.language}</h3>
-                            <p className="text-sm text-primary font-bold">{langProgress.percentage}%</p>
-                        </div>
-                        <Progress value={langProgress.percentage} className="h-2" />
-                    </div>
-                ))}
-            </CardContent>
-        </Card>
-      </div>
-      
-       <div>
-        <h2 className="text-2xl font-bold tracking-tight font-headline">Continue Learning</h2>
-        <p className="text-muted-foreground">
-          Select a language to start or continue your learning journey.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {languages.map((lang) => (
-          <LanguageCard key={lang.name} language={lang} />
-        ))}
-      </div>
+    <div className="flex flex-col min-h-screen">
+      <header className="px-4 lg:px-6 h-16 flex items-center">
+        <Link href="/" className="flex items-center justify-center gap-2">
+          <TrilinguaLogo className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold font-headline tracking-tight">TriLingua</span>
+        </Link>
+        <nav className="ml-auto flex gap-4 sm:gap-6">
+          <Button asChild variant="ghost">
+            <Link href="/login">Login</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/signup">Get Started</Link>
+          </Button>
+        </nav>
+      </header>
+      <main className="flex-1">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
+              <div className="flex flex-col justify-center space-y-4">
+                <div className="space-y-2">
+                  <h1 className="text-4xl font-bold tracking-tighter font-headline sm:text-5xl xl:text-6xl/none">
+                    Unlock Nigeria's Languages
+                  </h1>
+                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                    Learn Yoruba, Hausa, and Igbo with interactive lessons, AI-powered feedback, and a vibrant community.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                  <Button asChild size="lg">
+                    <Link href="/signup">Start Learning for Free</Link>
+                  </Button>
+                </div>
+              </div>
+              <img
+                src="https://picsum.photos/seed/langhero/600/600"
+                width="600"
+                height="600"
+                alt="Hero"
+                data-ai-hint="language learning app"
+                className="mx-auto aspect-square overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
+              />
+            </div>
+          </div>
+        </section>
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Why TriLingua?</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  We've built a platform to make learning Nigerian languages fun, effective, and accessible to everyone.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3 lg:gap-12">
+              <div className="flex flex-col justify-center space-y-4 items-center text-center">
+                <Globe className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">Three Languages</h3>
+                <p className="text-muted-foreground">
+                  Master Yoruba, Hausa, and Igbo, all in one place. Our curriculum is designed by experts for all levels.
+                </p>
+              </div>
+              <div className="flex flex-col justify-center space-y-4 items-center text-center">
+                <Target className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">AI Pronunciation Coach</h3>
+                <p className="text-muted-foreground">
+                  Get instant feedback on your pronunciation to sound like a native speaker faster than ever.
+                </p>
+              </div>
+              <div className="flex flex-col justify-center space-y-4 items-center text-center">
+                <Users className="h-12 w-12 text-primary" />
+                <h3 className="text-xl font-bold">Community Leaderboard</h3>
+                <p className="text-muted-foreground">
+                  Compete with friends and other learners. Earn points, unlock badges, and climb the ranks.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
+        <p className="text-xs text-muted-foreground">&copy; 2024 TriLingua. All rights reserved.</p>
+        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+          <Link href="#" className="text-xs hover:underline underline-offset-4">
+            Terms of Service
+          </Link>
+          <Link href="#" className="text-xs hover:underline underline-offset-4">
+            Privacy
+          </Link>
+        </nav>
+      </footer>
     </div>
   );
 }

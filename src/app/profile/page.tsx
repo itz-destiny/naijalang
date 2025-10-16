@@ -10,8 +10,9 @@ import { getUserProfile } from '@/lib/data';
 import type { UserProfile } from '@/lib/types';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Label } from '@/components/ui/label';
+import ProtectedPage from '@/components/auth/protected-page';
 
-export default function ProfilePage() {
+function Profile() {
   const [user, setUser] = React.useState<UserProfile | null>(null);
   const [difficulty, setDifficulty] = React.useState('beginner');
 
@@ -113,4 +114,13 @@ export default function ProfilePage() {
       </div>
     </div>
   );
+}
+
+
+export default function ProfilePage() {
+    return (
+        <ProtectedPage>
+            <Profile />
+        </ProtectedPage>
+    );
 }

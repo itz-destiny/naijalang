@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Home, User, Trophy, BookOpen, Moon, Sun } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Home, User, Trophy, Moon, Sun, LogOut } from 'lucide-react';
+import { getAuth, signOut } from 'firebase/auth';
 
 import {
   SidebarProvider,
@@ -20,7 +21,6 @@ import {
 import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getUserProfile } from '@/lib/data';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,9 +30,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
+import { useUser, useFirebase } from '@/firebase';
+import { getUserProfile } from '@/lib/data';
 
 const getPageTitle = (pathname: string) => {
-  if (pathname === '/') return 'Dashboard';
+  if (pathname === '/dashboard') return 'Dashboard';
   if (pathname.startsWith('/learn')) {
     const parts = pathname.split('/');
     if (parts.length >= 3) {
@@ -48,20 +50,49 @@ const getPageTitle = (pathname: string) => {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user: authUser, isUserLoading } = useUser();
+  const router = useRouter();
+  const { auth } = useFirebase();
+
   const [user, setUser] = React.useState<ReturnType<typeof getUserProfile> | null>(null);
   const { setTheme } = useTheme();
 
   React.useEffect(() => {
-    setUser(getUserProfile());
-  }, []);
+    if (!isUserLoading && !authUser) {
+      router.push('/login');
+    }
+    if(authUser) {
+        setUser(getUserProfile());
+    }
+  }, [authUser, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/');
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
+  };
 
   const navItems = [
-    { href: '/', icon: Home, label: 'Dashboard' },
+    { href: '/dashboard', icon: Home, label: 'Dashboard' },
     { href: '/profile', icon: User, label: 'Profile' },
     { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
   ];
 
   const pageTitle = getPageTitle(pathname);
+
+  if (isUserLoading || !authUser || !user) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <div className="text-center">
+                <h1 className="text-2xl font-bold">Loading...</h1>
+                <p className="text-muted-foreground">Preparing your learning experience.</p>
+            </div>
+        </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -82,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton
                   asChild
                   isActive={
-                    item.href === '/'
+                    item.href === '/dashboard'
                       ? pathname === item.href
                       : pathname.startsWith(item.href)
                   }
@@ -131,6 +162,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem onClick={() => setTheme('dark')}>
                   <Moon className="mr-2 h-4 w-4" />
                   <span>Dark</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
