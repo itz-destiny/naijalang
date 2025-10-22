@@ -19,13 +19,16 @@ type LessonCardProps = {
 export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
   const { user: appUser, isLoading } = useAppUser();
   const { isLessonCompleted, getCompletedLessonsCount } = useProgress(appUser?.profile?.progress);
-  const [isMounted, setIsMounted] = React.useState(false);
   
+  // By tracking hydration status, we can safely render a skeleton on the server
+  // and the actual content on the client, avoiding a mismatch.
+  const [isHydrated, setIsHydrated] = React.useState(false);
   React.useEffect(() => {
-    setIsMounted(true);
+    setIsHydrated(true);
   }, []);
 
-  if (!isMounted || isLoading || !appUser) {
+
+  if (!isHydrated || isLoading || !appUser) {
     return (
         <Card>
             <CardContent className="p-4 flex items-center gap-4">

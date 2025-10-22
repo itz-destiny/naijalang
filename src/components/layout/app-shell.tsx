@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
-import { useFirebase } from '@/firebase';
+import { useFirebase, useUser } from '@/firebase';
 import { useAppUser } from '@/hooks/use-app-user';
 import { Skeleton } from '../ui/skeleton';
 
@@ -52,17 +52,27 @@ const getPageTitle = (pathname: string) => {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user: appUser, isLoading } = useAppUser();
+  const { user: authUser, isUserLoading } = useUser();
+  const { user: appUser, isLoading: isAppUserLoading } = useAppUser();
   const router = useRouter();
   const { auth } = useFirebase();
 
   const { setTheme } = useTheme();
 
   React.useEffect(() => {
-    if (!isLoading && !appUser) {
+    if (!isUserLoading && !authUser) {
       router.push('/login');
     }
-  }, [appUser, isLoading, router]);
+  }, [authUser, isUserLoading, router]);
+  
+  if (isUserLoading) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <p>Preparing your learning experience...</p>
+        </div>
+    );
+  }
+
 
   const handleLogout = async () => {
     try {
@@ -120,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {isLoading || !profile ? (
+          {isAppUserLoading || !profile ? (
             <div className="flex items-center gap-3 p-2">
                 <Skeleton className="h-9 w-9 rounded-full" />
                 <div className="flex flex-col items-start gap-1 w-full">
