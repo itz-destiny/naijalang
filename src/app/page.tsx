@@ -7,6 +7,7 @@ import { Globe, Users, Target } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function LandingPage() {
   const { user, isUserLoading } = useUser();
@@ -21,9 +22,10 @@ export default function LandingPage() {
   if (isUserLoading || user) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
-            <div className="text-center">
+            <div className="flex flex-col items-center gap-4 w-full max-w-md p-4">
                 <h1 className="text-2xl font-bold">Loading...</h1>
-                <p className="text-muted-foreground">Please wait while we get things ready.</p>
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
             </div>
         </div>
     );

@@ -81,17 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = getPageTitle(pathname);
 
-  if (isLoading && !appUser) {
-    return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <div className="text-center">
-                <h1 className="text-2xl font-bold">Loading...</h1>
-                <p className="text-muted-foreground">Preparing your learning experience.</p>
-            </div>
-        </div>
-    );
-  }
-
   const profile = appUser?.profile;
 
   return (
@@ -131,7 +120,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {profile ? (
+          {isLoading || !profile ? (
+            <div className="flex items-center gap-3 p-2">
+                <Skeleton className="h-9 w-9 rounded-full" />
+                <div className="flex flex-col items-start gap-1 w-full">
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-3 w-1/3" />
+                </div>
+            </div>
+          ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                  <Button variant="ghost" className="w-full justify-start p-2 h-auto">
@@ -170,14 +167,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <div className="flex items-center gap-3 p-2">
-                <Skeleton className="h-9 w-9 rounded-full" />
-                <div className="flex flex-col items-start gap-1 w-full">
-                    <Skeleton className="h-4 w-2/3" />
-                    <Skeleton className="h-3 w-1/3" />
-                </div>
-            </div>
           )}
         </SidebarFooter>
       </Sidebar>
