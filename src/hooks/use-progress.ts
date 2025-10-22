@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import type { Progress } from '@/lib/types';
 import { useFirebase } from '@/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
@@ -10,14 +10,7 @@ import { useAppUser } from './use-app-user';
 export function useProgress(initialProgress?: Progress) {
   const { firestore } = useFirebase();
   const { user: appUser } = useAppUser();
-  const [progress, setProgress] = useState<Progress>(initialProgress || {});
-
-  useEffect(() => {
-    if (initialProgress) {
-        setProgress(initialProgress);
-    }
-  }, [initialProgress]);
-
+  const progress = initialProgress || {};
 
   const completeLesson = useCallback(async (languageSlug: string, lessonId: string, points: number) => {
     if (!appUser?.authUser || !firestore) return;
@@ -41,7 +34,7 @@ export function useProgress(initialProgress?: Progress) {
             progress: newProgress,
             points: increment(points),
         });
-        setProgress(newProgress);
+        // No local state update needed, will come from useAppUser hook
     } catch (error) {
         console.error('Error updating progress in Firestore:', error);
     }
