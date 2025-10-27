@@ -25,7 +25,7 @@ export const useAppUser = (): { user: AppUser | null, isLoading: boolean } => {
         };
     }, [authUser, userProfile]);
 
-    const isLoading = isAuthUserLoading || (authUser && isProfileLoading);
+    const isLoading = isAuthUserLoading || (!!authUser && isProfileLoading);
 
     return { user: appUser, isLoading };
 };
