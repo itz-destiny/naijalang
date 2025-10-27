@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import { getLesson, getLessonsByLanguage } from '@/lib/data';
 import type { Language } from '@/lib/types';
 import { notFound } from 'next/navigation';
@@ -12,13 +13,14 @@ import Image from 'next/image';
 import ProtectedPage from '@/components/auth/protected-page';
 
 type Props = {
-  params: {
+  params: Promise<{
     language: Language['slug'];
     lessonId: string;
-  };
+  }>;
 };
 
-function Lesson({ params }: Props) {
+function Lesson({ params: paramsPromise }: Props) {
+  const params = React.use(paramsPromise);
   const allLessons = getLessonsByLanguage(params.language);
   const lessonIndex = allLessons.findIndex(l => l.id === params.lessonId);
   const lesson = allLessons[lessonIndex];

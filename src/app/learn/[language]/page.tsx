@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import { getLanguageBySlug, getLessonsByLanguage } from '@/lib/data';
 import type { Language } from '@/lib/types';
 import { notFound } from 'next/navigation';
@@ -6,12 +7,13 @@ import { LessonCard } from '@/components/language/lesson-card';
 import ProtectedPage from '@/components/auth/protected-page';
 
 type Props = {
-  params: {
+  params: Promise<{
     language: Language['slug'];
-  };
+  }>;
 };
 
-function LanguageLessons({ params }: Props) {
+function LanguageLessons({ params: paramsPromise }: Props) {
+  const params = React.use(paramsPromise);
   const language = getLanguageBySlug(params.language);
   const lessons = getLessonsByLanguage(params.language);
 
