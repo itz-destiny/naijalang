@@ -49,6 +49,8 @@ export type UserProfile = {
   badges: Badge[];
 };
 
+export type LeaderboardUser = Pick<UserProfile, 'id' | 'name' | 'avatarUrl' | 'points'>;
+
 export type Badge = {
   name: string;
   icon: React.ComponentType<{ className?: string }>;

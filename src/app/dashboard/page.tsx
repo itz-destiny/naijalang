@@ -4,31 +4,23 @@ import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { getLanguages, getLessonsByLanguage } from '@/lib/data';
-import type { Language, UserProfile } from '@/lib/types';
+import { getLanguages, getLessonsByLanguage, getMockUserProfile } from '@/lib/data';
+import type { Language } from '@/lib/types';
 import { LanguageCard } from '@/components/language/language-card';
 import { Progress } from '@/components/ui/progress';
 import ProtectedPage from '@/components/auth/protected-page';
-import { useAppUser } from '@/hooks/use-app-user';
+import { useProgress } from '@/hooks/use-progress';
 
 function Dashboard() {
-  const { user: appUser, isLoading } = useAppUser();
+  const profile = getMockUserProfile();
   const languages = getLanguages();
+  const { getCompletedLessonsCount } = useProgress();
 
-  if (isLoading || !appUser) {
-    return <div>Loading dashboard...</div>;
-  }
-
-  const { profile } = appUser;
-  
-  if (!profile) {
-    return <div>Loading profile...</div>;
-  }
 
   const getProgressPercentage = (languageSlug: string) => {
     const totalLessons = getLessonsByLanguage(languageSlug).length;
     if (totalLessons === 0) return 0;
-    const completedLessons = profile.progress?.[languageSlug]?.length ?? 0;
+    const completedLessons = getCompletedLessonsCount(languageSlug);
     return Math.round((completedLessons / totalLessons) * 100);
   };
 
@@ -75,7 +67,7 @@ function Dashboard() {
             <CardHeader>
                 <CardTitle className="font-headline">Languages</CardTitle>
                 <CardDescription>Your current progress in each language.</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent className="space-y-4">
                 {progressData.map((langProgress) => (
                     <div key={langProgress.language}>

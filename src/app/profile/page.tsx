@@ -6,15 +6,17 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getLanguages, getLessonsByLanguage } from '@/lib/data';
+import { getLanguages, getLessonsByLanguage, getMockUserProfile } from '@/lib/data';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Label } from '@/components/ui/label';
 import ProtectedPage from '@/components/auth/protected-page';
-import { useAppUser } from '@/hooks/use-app-user';
+import { useProgress } from '@/hooks/use-progress';
 
 function Profile() {
-  const { user: appUser, isLoading } = useAppUser();
   const [difficulty, setDifficulty] = React.useState('beginner');
+  const profile = getMockUserProfile();
+  const languages = getLanguages();
+  const { getCompletedLessonsCount } = useProgress();
 
   React.useEffect(() => {
     const savedDifficulty = localStorage.getItem('trilingua_difficulty') || 'beginner';
@@ -25,18 +27,11 @@ function Profile() {
     setDifficulty(value);
     localStorage.setItem('trilingua_difficulty', value);
   };
-
-  if (isLoading || !appUser?.profile) {
-    return <div>Loading profile...</div>;
-  }
-  
-  const { profile } = appUser;
-  const languages = getLanguages();
   
   const getProgressPercentage = (languageSlug: string) => {
     const totalLessons = getLessonsByLanguage(languageSlug).length;
     if (totalLessons === 0) return 0;
-    const completedLessons = profile.progress?.[languageSlug]?.length ?? 0;
+    const completedLessons = getCompletedLessonsCount(languageSlug);
     return Math.round((completedLessons / totalLessons) * 100);
   };
   

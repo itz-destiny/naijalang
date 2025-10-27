@@ -252,6 +252,33 @@ const lessons: Record<Language['slug'], Lesson[]> = {
   ],
 };
 
+const mockUserProfile: UserProfile = {
+    id: 'mock-user-1',
+    name: 'Alex',
+    email: 'alex@example.com',
+    avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Alex',
+    points: 1250,
+    progress: {
+        yoruba: ['basics-1'],
+        hausa: ['basics-1', 'food-1'],
+        igbo: [],
+    },
+    badges: [
+        { name: 'Yoruba Starter', icon: BookOpen, description: 'Completed first Yoruba lesson.' },
+        { name: 'Hausa Explorer', icon: Flame, description: 'Completed two Hausa lessons.' },
+        { name: 'Perfect Score', icon: Star, description: 'Got 100% on a quiz.' },
+    ]
+};
+
+const mockLeaderboard: LeaderboardUser[] = [
+  { id: 'user-2', name: 'Bayo', avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Bayo', points: 2800 },
+  { id: 'user-3', name: 'Chioma', avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Chioma', points: 2500 },
+  { id: 'mock-user-1', name: 'Alex', avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Alex', points: 1250 },
+  { id: 'user-4', name: 'Danjuma', avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Danjuma', points: 950 },
+  { id: 'user-5', name: 'Efe', avatarUrl: 'https://api.dicebear.com/8.x/bottts/svg?seed=Efe', points: 700 },
+];
+
+
 export function getLanguages() {
   return languages;
 }
@@ -267,4 +294,12 @@ export function getLessonsByLanguage(slug: Language['slug']) {
 export function getLesson(slug: Language['slug'], lessonId: string) {
   const langLessons = lessons[slug] || [];
   return langLessons.find((lesson) => lesson.id === lessonId);
+}
+
+export function getMockUserProfile(): UserProfile {
+    return mockUserProfile;
+}
+
+export function getLeaderboard(): LeaderboardUser[] {
+    return mockLeaderboard.sort((a,b) => b.points - a.points);
 }

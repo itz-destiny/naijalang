@@ -31,8 +31,8 @@ import {
 import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
 import { useFirebase, useUser } from '@/firebase';
-import { useAppUser } from '@/hooks/use-app-user';
 import { Skeleton } from '../ui/skeleton';
+import { getMockUserProfile } from '@/lib/data';
 
 
 const getPageTitle = (pathname: string) => {
@@ -53,10 +53,8 @@ const getPageTitle = (pathname: string) => {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user: authUser, isUserLoading } = useUser();
-  const { user: appUser, isLoading: isAppUserLoading } = useAppUser();
   const router = useRouter();
   const { auth } = useFirebase();
-
   const { setTheme } = useTheme();
 
   React.useEffect(() => {
@@ -68,13 +66,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isUserLoading) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
-            <p>Preparing your learning experience...</p>
+            <p>Loading...</p>
         </div>
     );
   }
 
-
   const handleLogout = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       router.push('/');
@@ -91,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = getPageTitle(pathname);
 
-  const profile = appUser?.profile;
+  const profile = getMockUserProfile();
 
   return (
     <SidebarProvider>
@@ -130,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {isAppUserLoading || !profile ? (
+          {!profile ? (
             <div className="flex items-center gap-3 p-2">
                 <Skeleton className="h-9 w-9 rounded-full" />
                 <div className="flex flex-col items-start gap-1 w-full">

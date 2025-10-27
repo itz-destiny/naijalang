@@ -1,50 +1,49 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Progress } from '@/lib/types';
-import { useFirebase } from '@/firebase';
-import { doc, updateDoc, increment } from 'firebase/firestore';
-import { useAppUser } from './use-app-user';
 
+const PROGRESS_KEY = 'trilingua_progress';
 
-export function useProgress(initialProgress?: Progress) {
-  const { firestore } = useFirebase();
-  const { user: appUser } = useAppUser();
-  const progress = initialProgress || {};
+export function useProgress() {
+  const [progress, setProgress] = useState<Progress>({});
 
-  const completeLesson = useCallback(async (languageSlug: string, lessonId: string, points: number) => {
-    if (!appUser?.authUser || !firestore) return;
-
-    const currentProgress = progress[languageSlug] || [];
-    if (currentProgress.includes(lessonId)) {
-        console.log("Lesson already completed");
-        return; // Already completed
-    }
-
-    const newProgressForLang = [...currentProgress, lessonId];
-    const newProgress = {
-      ...progress,
-      [languageSlug]: newProgressForLang,
-    };
-    
-    const userProfileRef = doc(firestore, 'users', appUser.authUser.uid);
-
+  useEffect(() => {
     try {
-        await updateDoc(userProfileRef, {
-            progress: newProgress,
-            points: increment(points),
-        });
-        // No local state update needed, will come from useAppUser hook
+      const savedProgress = localStorage.getItem(PROGRESS_KEY);
+      if (savedProgress) {
+        setProgress(JSON.parse(savedProgress));
+      }
     } catch (error) {
-        console.error('Error updating progress in Firestore:', error);
+      console.error('Failed to parse progress from localStorage', error);
+    }
+  }, []);
+
+  const saveProgress = (newProgress: Progress) => {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(newProgress));
+      setProgress(newProgress);
+    } catch (error) {
+      console.error('Failed to save progress to localStorage', error);
+    }
+  };
+
+  const completeLesson = useCallback((languageSlug: string, lessonId: string) => {
+    const newProgress = { ...progress };
+    if (!newProgress[languageSlug]) {
+      newProgress[languageSlug] = [];
     }
 
-  }, [progress, appUser, firestore]);
+    if (!newProgress[languageSlug].includes(lessonId)) {
+      newProgress[languageSlug].push(lessonId);
+      saveProgress(newProgress);
+    }
+  }, [progress]);
 
   const isLessonCompleted = useCallback((languageSlug: string, lessonId: string) => {
     return progress[languageSlug]?.includes(lessonId) ?? false;
   }, [progress]);
-
+  
   const getCompletedLessonsCount = useCallback((languageSlug:string) => {
     return progress[languageSlug]?.length ?? 0;
   }, [progress]);

@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AlertCircle, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
 import { useProgress } from '@/hooks/use-progress';
-import { useAppUser } from '@/hooks/use-app-user';
 
 type Props = {
   items: QuizItem[];
@@ -19,8 +18,7 @@ type Props = {
 
 export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
   const router = useRouter();
-  const { user: appUser } = useAppUser();
-  const { completeLesson } = useProgress(appUser?.profile?.progress);
+  const { completeLesson } = useProgress();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
@@ -49,8 +47,9 @@ export function Quiz({ items, languageSlug, lessonId, nextLessonId }: Props) {
       setSelectedAnswer(null);
       setIsAnswered(false);
     } else {
-      const points = score * 10; // 10 points per correct answer
-      completeLesson(languageSlug, lessonId, points);
+      if (score / items.length > 0.7) {
+        completeLesson(languageSlug, lessonId);
+      }
       setIsFinished(true);
     }
   };

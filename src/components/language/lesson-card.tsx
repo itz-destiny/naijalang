@@ -8,7 +8,6 @@ import { CheckCircle, Lock, PlayCircle } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 import { useProgress } from '@/hooks/use-progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAppUser } from '@/hooks/use-app-user';
 
 type LessonCardProps = {
   languageSlug: string;
@@ -17,8 +16,7 @@ type LessonCardProps = {
 };
 
 export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
-  const { user: appUser, isLoading } = useAppUser();
-  const { isLessonCompleted, getCompletedLessonsCount } = useProgress(appUser?.profile?.progress);
+  const { isLessonCompleted, getCompletedLessonsCount } = useProgress();
   
   // By tracking hydration status, we can safely render a skeleton on the server
   // and the actual content on the client, avoiding a mismatch.
@@ -28,7 +26,7 @@ export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
   }, []);
 
 
-  if (!isHydrated || isLoading || !appUser) {
+  if (!isHydrated) {
     return (
         <Card>
             <CardContent className="p-4 flex items-center gap-4">
@@ -46,7 +44,6 @@ export function LessonCard({ languageSlug, lesson, index }: LessonCardProps) {
   const completedLessonsCount = getCompletedLessonsCount(languageSlug);
   
   const isCompleted = isLessonCompleted(languageSlug, lesson.id);
-  const isCurrent = index === completedLessonsCount;
   const isLocked = index > completedLessonsCount;
 
   const getStatusIcon = () => {
