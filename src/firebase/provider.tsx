@@ -170,7 +170,13 @@ export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | 
  * This provides the User object, loading status, and any auth errors.
  * @returns {UserHookResult} Object with user, isUserLoading, userError.
  */
-export const useUser = (): UserHookResult => { // Renamed from useAuthUser
-  const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
-  return { user, isUserLoading, userError };
+export const useUser = (): UserHookResult => {
+  const { user, isUserLoading, userError } = useFirebase();
+  // Memoize the returned object to prevent unnecessary re-renders of consuming components.
+  // This is the key fix.
+  return useMemo(() => ({
+    user,
+    isUserLoading,
+    userError
+  }), [user, isUserLoading, userError]);
 };
