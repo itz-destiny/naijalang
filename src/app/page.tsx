@@ -8,6 +8,7 @@ import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 export default function LandingPage() {
   const { user, isUserLoading } = useUser();
@@ -21,13 +22,13 @@ export default function LandingPage() {
 
   if (isUserLoading || user) {
     return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <div className="flex flex-col items-center gap-4 w-full max-w-md p-4">
-                <h1 className="text-2xl font-bold">Loading...</h1>
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-            </div>
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4 w-full max-w-md p-4">
+          <h1 className="text-2xl font-bold">Loading...</h1>
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
         </div>
+      </div>
     );
   }
 
@@ -50,29 +51,29 @@ export default function LandingPage() {
       <main className="flex-1">
         <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-24 items-center">
+              <div className="flex flex-col justify-center space-y-4 text-center lg:text-left">
                 <div className="space-y-2">
                   <h1 className="text-4xl font-bold tracking-tighter font-headline sm:text-5xl xl:text-6xl/none">
                     Unlock Nigeria's Languages
                   </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                  <p className="max-w-[600px] text-muted-foreground md:text-xl mx-auto lg:mx-0">
                     Learn Yoruba, Hausa, and Igbo with interactive lessons, AI-powered feedback, and a vibrant community.
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                <div className="flex flex-col gap-2 min-[400px]:flex-row justify-center lg:justify-start">
                   <Button asChild size="lg">
                     <Link href="/signup">Start Learning for Free</Link>
                   </Button>
                 </div>
               </div>
-              <img
+              <Image
                 src="https://picsum.photos/seed/langhero/600/600"
                 width="600"
                 height="600"
                 alt="Hero"
                 data-ai-hint="language learning app"
-                className="mx-auto aspect-square overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
+                className="mx-auto aspect-square overflow-hidden rounded-xl object-cover"
               />
             </div>
           </div>
@@ -87,7 +88,7 @@ export default function LandingPage() {
                 </p>
               </div>
             </div>
-            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3 lg:gap-12">
+            <div className="mx-auto grid max-w-5xl items-start gap-8 py-12 sm:grid-cols-1 md:grid-cols-3 md:gap-12">
               <div className="flex flex-col justify-center space-y-4 items-center text-center">
                 <Globe className="h-12 w-12 text-primary" />
                 <h3 className="text-xl font-bold">Three Languages</h3>
