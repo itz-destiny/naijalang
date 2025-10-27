@@ -42,10 +42,6 @@ export default function LoginPage() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({
-        title: 'Login Successful',
-        description: "Welcome back! You're now logged in.",
-      });
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Login Error:', error);
@@ -58,16 +54,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40">
-        <div className="w-full max-w-md p-4">
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+        <div className="w-full max-w-md">
             <div className="text-center mb-6">
                  <Link href="/" className="inline-flex items-center justify-center gap-2 mb-4">
-                    <NaijaLangLogo className="h-10 w-10 text-primary" />
+                    <NaijaLangLogo className="h-12 w-12 text-primary" />
                  </Link>
                 <h1 className="text-3xl font-bold font-headline">Welcome Back</h1>
                 <p className="text-muted-foreground">Sign in to continue your learning journey.</p>
             </div>
-            <Card>
+            <Card className="shadow-lg">
                 <CardHeader>
                     <CardTitle>Login</CardTitle>
                 </CardHeader>
@@ -109,7 +105,7 @@ export default function LoginPage() {
             </Card>
             <div className="mt-4 text-center text-sm">
                 Don&apos;t have an account?{' '}
-                <Link href="/signup" className="underline">
+                <Link href="/signup" className="underline text-primary font-semibold">
                     Sign up
                 </Link>
             </div>

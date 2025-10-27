@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, User, Trophy, Moon, Sun, LogOut } from 'lucide-react';
+import { Home, User, Trophy, Moon, Sun, LogOut, BookOpen, UserCircle, Settings } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 
 import {
@@ -27,6 +27,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from 'next-themes';
 import { Button } from '../ui/button';
@@ -63,11 +64,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [authUser, isUserLoading, router]);
   
-  if (isUserLoading) {
+  if (isUserLoading || !authUser) {
     return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <p>Loading...</p>
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <NaijaLangLogo className="h-12 w-12 text-primary animate-pulse" />
+          <p className="text-muted-foreground">Preparing your learning experience...</p>
         </div>
+      </div>
     );
   }
 
@@ -83,21 +87,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: '/dashboard', icon: Home, label: 'Dashboard' },
-    { href: '/profile', icon: User, label: 'Profile' },
+    { href: '/learn/yoruba', icon: BookOpen, label: 'Lessons' },
     { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
+    { href: '/profile', icon: UserCircle, label: 'Profile' },
   ];
 
   const pageTitle = getPageTitle(pathname);
 
-  const profile = getMockUserProfile();
+  // Using auth user directly as profile is not from firestore anymore
+  const profile = {
+      name: authUser.displayName,
+      avatarUrl: authUser.photoURL,
+      points: getMockUserProfile().points, // still mock points for now
+  }
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar collapsible="icon" className="bg-card border-r">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <NaijaLangLogo className="h-8 w-8 text-primary" />
-            <h2 className="text-xl font-bold font-headline tracking-tight">
+            <h2 className="text-xl font-bold font-headline tracking-tight group-data-[collapsible=icon]:hidden">
               NaijaLang
             </h2>
           </div>
@@ -114,6 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       ? pathname === item.href
                       : pathname.startsWith(item.href)
                   }
+                  tooltip={{children: item.label}}
                 >
                   <Link href={item.href}>
                     <item.icon />
@@ -128,10 +139,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Separator />
 
         <SidebarFooter>
-          {!profile ? (
+          {!profile.name ? (
             <div className="flex items-center gap-3 p-2">
                 <Skeleton className="h-9 w-9 rounded-full" />
-                <div className="flex flex-col items-start gap-1 w-full">
+                <div className="flex flex-col items-start gap-1 w-full group-data-[collapsible=icon]:hidden">
                     <Skeleton className="h-4 w-2/3" />
                     <Skeleton className="h-3 w-1/3" />
                 </div>
@@ -142,10 +153,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                  <Button variant="ghost" className="w-full justify-start p-2 h-auto">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
-                        <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="profile avatar" />
+                        <AvatarImage src={profile.avatarUrl ?? undefined} alt={profile.name} data-ai-hint="profile avatar" />
                         <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
                       </Avatar>
-                      <div className="flex flex-col items-start">
+                      <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
                         <span className="text-sm font-medium">{profile.name}</span>
                         <span className="text-xs text-muted-foreground">{profile.points} points</span>
                       </div>
@@ -153,11 +164,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56 mb-2 ml-2" side="top" align="start">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/profile">
                     <User className="mr-2 h-4 w-4" />
                     <span>Profile</span>
                   </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                  <DropdownMenuItem onClick={() => setTheme('light')}>
@@ -178,12 +195,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="bg-muted/40">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6">
           <SidebarTrigger className="md:hidden" />
           <h1 className="text-2xl font-bold font-headline">{pageTitle}</h1>
         </header>
-        <main className="flex-1 p-4 sm:p-6 bg-background/95">{children}</main>
+        <main className="flex-1 p-4 sm:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

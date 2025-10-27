@@ -11,9 +11,10 @@ import { LanguageCard } from '@/components/language/language-card';
 import { Progress } from '@/components/ui/progress';
 import ProtectedPage from '@/components/auth/protected-page';
 import { useProgress } from '@/hooks/use-progress';
+import { useUser } from '@/firebase';
 
 function Dashboard() {
-  const profile = getMockUserProfile();
+  const { user } = useUser();
   const languages = getLanguages();
   const { getCompletedLessonsCount } = useProgress();
 
@@ -36,21 +37,28 @@ function Dashboard() {
     Progress: p.percentage,
   }));
 
+  const chartConfig = {
+    Progress: {
+      label: "Progress",
+      color: "hsl(var(--primary))",
+    },
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome back, {profile.name}!</h1>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome back, {user?.displayName}!</h1>
         <p className="text-muted-foreground">You're doing great. Keep up the momentum!</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 shadow-sm">
           <CardHeader>
             <CardTitle className="font-headline">Overall Progress</CardTitle>
             <CardDescription>Your lesson completion percentage across all languages.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={{}} className="min-h-[200px] w-full">
+            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
               <BarChart accessibilityLayer data={chartData}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
@@ -59,12 +67,12 @@ function Dashboard() {
                   cursor={false}
                   content={<ChartTooltipContent indicator="dot" />}
                 />
-                <Bar dataKey="Progress" fill="hsl(var(--primary))" radius={4} />
+                <Bar dataKey="Progress" fill="var(--color-Progress)" radius={4} />
               </BarChart>
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="shadow-sm">
             <CardHeader>
                 <CardTitle className="font-headline">Languages</CardTitle>
                 <CardDescription>Your current progress in each language.</CardDescription>

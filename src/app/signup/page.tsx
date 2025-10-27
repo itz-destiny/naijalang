@@ -53,10 +53,6 @@ export default function SignupPage() {
           photoURL: `https://api.dicebear.com/8.x/bottts/svg?seed=${values.name}`
       });
       
-      toast({
-        title: 'Account Created',
-        description: 'Welcome to NaijaLang! You can now log in.',
-      });
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Signup Error:', error);
@@ -69,16 +65,16 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40">
-        <div className="w-full max-w-md p-4">
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+        <div className="w-full max-w-md">
              <div className="text-center mb-6">
                  <Link href="/" className="inline-flex items-center justify-center gap-2 mb-4">
-                    <NaijaLangLogo className="h-10 w-10 text-primary" />
+                    <NaijaLangLogo className="h-12 w-12 text-primary" />
                  </Link>
                 <h1 className="text-3xl font-bold font-headline">Create your Account</h1>
                 <p className="text-muted-foreground">Join us and start your language learning adventure.</p>
             </div>
-            <Card>
+            <Card className="shadow-lg">
                 <CardHeader>
                     <CardTitle>Sign Up</CardTitle>
                 </CardHeader>
@@ -133,7 +129,7 @@ export default function SignupPage() {
             </Card>
             <div className="mt-4 text-center text-sm">
                 Already have an account?{' '}
-                <Link href="/login" className="underline">
+                <Link href="/login" className="underline text-primary font-semibold">
                     Login
                 </Link>
             </div>

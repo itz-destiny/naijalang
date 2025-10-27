@@ -22,11 +22,11 @@ function LanguageLessons({ params }: Props) {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-3">
-          <span>{language.flag}</span>
+        <h1 className="text-4xl font-bold tracking-tight font-headline flex items-center gap-4">
+          <span className="text-5xl">{language.flag}</span>
           Learn {language.name}
         </h1>
-        <p className="text-muted-foreground mt-2">{language.description}</p>
+        <p className="text-muted-foreground mt-2 text-lg">{language.description}</p>
       </div>
       <div className="space-y-4">
         {lessons.map((lesson, index) => (
