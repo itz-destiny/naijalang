@@ -19,7 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
+import { NaijaLangLogo } from '@/components/icons/naijalang-logo';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -62,7 +62,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md p-4">
             <div className="text-center mb-6">
                  <Link href="/" className="inline-flex items-center justify-center gap-2 mb-4">
-                    <TrilinguaLogo className="h-10 w-10 text-primary" />
+                    <NaijaLangLogo className="h-10 w-10 text-primary" />
                  </Link>
                 <h1 className="text-3xl font-bold font-headline">Welcome Back</h1>
                 <p className="text-muted-foreground">Sign in to continue your learning journey.</p>

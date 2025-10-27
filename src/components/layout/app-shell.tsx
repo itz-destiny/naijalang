@@ -18,7 +18,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
+import { NaijaLangLogo } from '@/components/icons/naijalang-logo';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -47,7 +47,7 @@ const getPageTitle = (pathname: string) => {
   }
   if (pathname === '/profile') return 'My Profile';
   if (pathname === '/leaderboard') return 'Leaderboard';
-  return 'TriLingua';
+  return 'NaijaLang';
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -96,9 +96,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <TrilinguaLogo className="h-8 w-8 text-primary" />
+            <NaijaLangLogo className="h-8 w-8 text-primary" />
             <h2 className="text-xl font-bold font-headline tracking-tight">
-              TriLingua
+              NaijaLang
             </h2>
           </div>
         </SidebarHeader>

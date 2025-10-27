@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
+import { NaijaLangLogo } from '@/components/icons/naijalang-logo';
 
 
 const formSchema = z.object({
@@ -55,7 +55,7 @@ export default function SignupPage() {
       
       toast({
         title: 'Account Created',
-        description: 'Welcome to TriLingua! You can now log in.',
+        description: 'Welcome to NaijaLang! You can now log in.',
       });
       router.push('/dashboard');
     } catch (error: any) {
@@ -73,7 +73,7 @@ export default function SignupPage() {
         <div className="w-full max-w-md p-4">
              <div className="text-center mb-6">
                  <Link href="/" className="inline-flex items-center justify-center gap-2 mb-4">
-                    <TrilinguaLogo className="h-10 w-10 text-primary" />
+                    <NaijaLangLogo className="h-10 w-10 text-primary" />
                  </Link>
                 <h1 className="text-3xl font-bold font-headline">Create your Account</h1>
                 <p className="text-muted-foreground">Join us and start your language learning adventure.</p>

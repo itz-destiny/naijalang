@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/layout/theme-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'TriLingua - Learn Yoruba, Hausa, and Igbo',
+  title: 'NaijaLang - Learn Yoruba, Hausa, and Igbo',
   description: 'Your gateway to mastering Nigerian languages.',
 };
 

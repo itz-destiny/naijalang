@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { TrilinguaLogo } from '@/components/icons/trilingua-logo';
+import { NaijaLangLogo } from '@/components/icons/naijalang-logo';
 import { Globe, Users, Target } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -36,8 +36,8 @@ export default function LandingPage() {
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center">
         <Link href="/" className="flex items-center justify-center gap-2">
-          <TrilinguaLogo className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold font-headline tracking-tight">TriLingua</span>
+          <NaijaLangLogo className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold font-headline tracking-tight">NaijaLang</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Button asChild variant="ghost">
@@ -82,7 +82,7 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <div className="space-y-2">
-                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Why TriLingua?</h2>
+                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Why NaijaLang?</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                   We've built a platform to make learning Nigerian languages fun, effective, and accessible to everyone.
                 </p>
@@ -115,7 +115,7 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 TriLingua. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 NaijaLang. All rights reserved.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4">
             Terms of Service

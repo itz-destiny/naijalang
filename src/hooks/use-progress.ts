@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Progress } from '@/lib/types';
 
-const PROGRESS_KEY = 'trilingua_progress';
+const PROGRESS_KEY = 'naijalang_progress';
 
 export function useProgress() {
   const [progress, setProgress] = useState<Progress>({});

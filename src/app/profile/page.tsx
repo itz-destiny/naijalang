@@ -19,13 +19,13 @@ function Profile() {
   const { getCompletedLessonsCount } = useProgress();
 
   React.useEffect(() => {
-    const savedDifficulty = localStorage.getItem('trilingua_difficulty') || 'beginner';
+    const savedDifficulty = localStorage.getItem('naijalang_difficulty') || 'beginner';
     setDifficulty(savedDifficulty);
   }, []);
 
   const handleDifficultyChange = (value: string) => {
     setDifficulty(value);
-    localStorage.setItem('trilingua_difficulty', value);
+    localStorage.setItem('naijalang_difficulty', value);
   };
   
   const getProgressPercentage = (languageSlug: string) => {
