@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -67,7 +68,7 @@ function Dashboard() {
             <CardHeader>
                 <CardTitle className="font-headline">Languages</CardTitle>
                 <CardDescription>Your current progress in each language.</CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent className="space-y-4">
                 {progressData.map((langProgress) => (
                     <div key={langProgress.language}>
